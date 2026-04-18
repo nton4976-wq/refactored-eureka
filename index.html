@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0d6b3f" />
+  <title>Everyday Services Management System</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark"><i class="fa-solid fa-folder-tree"></i></div>
+        <div>
+          <h1>Services System</h1>
+          <p>Google Sheets Connected Ready</p>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-link active" data-view="dashboard">
+          <i class="fa-solid fa-chart-line"></i>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-link" data-view="clearance">
+          <i class="fa-solid fa-file-signature"></i>
+          <span>Clearance</span>
+        </button>
+        <button class="nav-link" data-view="yearbook">
+          <i class="fa-solid fa-book-open"></i>
+          <span>Yearbook</span>
+        </button>
+        <button class="nav-link" data-view="pictureFrames">
+          <i class="fa-solid fa-image"></i>
+          <span>Picture Frames</span>
+        </button>
+        <button class="nav-link" data-view="alumni">
+          <i class="fa-solid fa-address-book"></i>
+          <span>Alumni Directory</span>
+        </button>
+      </nav>
+
+      <section class="sidebar-card">
+        <h3>Connection</h3>
+        <div class="storage-mode status-stack">
+          <span class="badge badge-success" id="modeBadge">GOOGLE SHEETS</span>
+          <div class="meta-stack">
+            <strong id="connectionText">Checking connection…</strong>
+            <small id="lastSyncText">Last sync: —</small>
+          </div>
+        </div>
+        <div class="action-grid compact-grid">
+          <button class="ghost-btn" id="syncAllBtn" type="button">
+            <i class="fa-solid fa-rotate"></i> Sync Now
+          </button>
+          <button class="ghost-btn" id="clearCacheBtn" type="button">
+            <i class="fa-solid fa-broom"></i> Clear Cache
+          </button>
+        </div>
+        <p class="sidebar-note">
+          Set your deployed Apps Script <code>/exec</code> URL in <code>script.js</code>. Sheets and headers are created automatically by <code>code.gs</code>.
+        </p>
+      </section>
+
+      <section class="sidebar-card">
+        <h3>Google Drive Upload</h3>
+        <div class="drive-shortcut-grid">
+          <button class="secondary-btn full" id="openYearbookDriveBtn" type="button">
+            <i class="fa-brands fa-google-drive"></i> Yearbook Folder
+          </button>
+          <button class="secondary-btn full" id="openPictureDriveBtn" type="button">
+            <i class="fa-brands fa-google-drive"></i> Picture Frames Folder
+          </button>
+        </div>
+        <p class="sidebar-note" id="driveStatus">Set the Google Drive folder links in <code>script.js</code>.</p>
+      </section>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn mobile-only" id="toggleSidebarBtn" type="button">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div>
+            <h2 id="pageTitle">Dashboard</h2>
+            <p id="pageSubtitle">Monitor totals, category breakdowns, and recent service records.</p>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="search-wrap">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="search" id="globalSearchInput" placeholder="Search name, batch, work, course…" />
+          </div>
+        </div>
+      </header>
+
+      <section class="view active" id="view-dashboard">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Dashboard Filters</h3>
+              <p>Filter summary cards, breakdown, and recent activity by month, year, or category.</p>
+            </div>
+          </div>
+
+          <div class="filter-grid">
+            <label class="field">
+              <span>Month</span>
+              <select id="dashboardMonthFilter"></select>
+            </label>
+            <label class="field">
+              <span>Year</span>
+              <select id="dashboardYearFilter"></select>
+            </label>
+            <label class="field">
+              <span>Category</span>
+              <select id="dashboardCategoryFilter"></select>
+            </label>
+          </div>
+        </div>
+
+        <div class="stats-grid" id="dashboardStats"></div>
+
+        <div class="two-col">
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <h3>Service Breakdown</h3>
+                <p>Live totals based on the current filters.</p>
+              </div>
+            </div>
+            <div class="breakdown-list" id="breakdownList"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <h3>Recent Activity</h3>
+                <p>Latest signed, claimed, and alumni updates.</p>
+              </div>
+            </div>
+            <div class="activity-list" id="recentActivity"></div>
+          </section>
+        </div>
+      </section>
+
+      <section class="view" id="view-clearance">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Clearance Records</h3>
+              <p>Alphabetical, pageable, and synced with Google Sheets.</p>
+            </div>
+            <div class="panel-actions">
+              <button class="primary-btn" data-open-form="clearance" type="button">
+                <i class="fa-solid fa-plus"></i> Add Clearance
+              </button>
+            </div>
+          </div>
+
+          <div class="toolbar-grid">
+            <label class="field">
+              <span>Batch</span>
+              <select data-filter-view="clearance" data-filter-key="batch"></select>
+            </label>
+            <label class="field">
+              <span>Year</span>
+              <select data-filter-view="clearance" data-filter-key="year"></select>
+            </label>
+            <label class="field">
+              <span>Rows per page</span>
+              <select data-page-size-view="clearance">
+                <option>5</option>
+                <option selected>10</option>
+                <option>20</option>
+                <option>50</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="table-card">
+            <div class="table-wrap">
+              <table>
+                <thead id="thead-clearance"></thead>
+                <tbody id="tbody-clearance"></tbody>
+              </table>
+            </div>
+            <div class="table-footer" id="footer-clearance"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-yearbook">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Yearbook Records</h3>
+              <p>Stores the documentation file name and Google Drive link.</p>
+            </div>
+            <div class="panel-actions">
+              <button class="primary-btn" data-open-form="yearbook" type="button">
+                <i class="fa-solid fa-plus"></i> Add Yearbook
+              </button>
+            </div>
+          </div>
+
+          <div class="toolbar-grid">
+            <label class="field">
+              <span>Batch</span>
+              <select data-filter-view="yearbook" data-filter-key="batch"></select>
+            </label>
+            <label class="field">
+              <span>Year</span>
+              <select data-filter-view="yearbook" data-filter-key="year"></select>
+            </label>
+            <label class="field">
+              <span>Rows per page</span>
+              <select data-page-size-view="yearbook">
+                <option>5</option>
+                <option selected>10</option>
+                <option>20</option>
+                <option>50</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="table-card">
+            <div class="table-wrap">
+              <table>
+                <thead id="thead-yearbook"></thead>
+                <tbody id="tbody-yearbook"></tbody>
+              </table>
+            </div>
+            <div class="table-footer" id="footer-yearbook"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-pictureFrames">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Picture Frame Records</h3>
+              <p>Uses the same Google Drive workflow as Yearbook.</p>
+            </div>
+            <div class="panel-actions">
+              <button class="primary-btn" data-open-form="pictureFrames" type="button">
+                <i class="fa-solid fa-plus"></i> Add Picture Frame
+              </button>
+            </div>
+          </div>
+
+          <div class="toolbar-grid">
+            <label class="field">
+              <span>Batch</span>
+              <select data-filter-view="pictureFrames" data-filter-key="batch"></select>
+            </label>
+            <label class="field">
+              <span>Year</span>
+              <select data-filter-view="pictureFrames" data-filter-key="year"></select>
+            </label>
+            <label class="field">
+              <span>Rows per page</span>
+              <select data-page-size-view="pictureFrames">
+                <option>5</option>
+                <option selected>10</option>
+                <option>20</option>
+                <option>50</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="table-card">
+            <div class="table-wrap">
+              <table>
+                <thead id="thead-pictureFrames"></thead>
+                <tbody id="tbody-pictureFrames"></tbody>
+              </table>
+            </div>
+            <div class="table-footer" id="footer-pictureFrames"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-alumni">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Alumni Directory</h3>
+              <p>The frontend table is compact, while Google Sheets keeps the full header set.</p>
+            </div>
+            <div class="panel-actions">
+              <button class="primary-btn" data-open-form="alumni" type="button">
+                <i class="fa-solid fa-plus"></i> Add Alumni
+              </button>
+            </div>
+          </div>
+
+          <div class="toolbar-grid toolbar-grid-wide">
+            <label class="field">
+              <span>Campus / College</span>
+              <select data-filter-view="alumni" data-filter-key="campusCollege"></select>
+            </label>
+            <label class="field">
+              <span>Course</span>
+              <select data-filter-view="alumni" data-filter-key="course"></select>
+            </label>
+            <label class="field">
+              <span>Rows per page</span>
+              <select data-page-size-view="alumni">
+                <option>5</option>
+                <option selected>10</option>
+                <option>20</option>
+                <option>50</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="table-card">
+            <div class="table-wrap">
+              <table>
+                <thead id="thead-alumni"></thead>
+                <tbody id="tbody-alumni"></tbody>
+              </table>
+            </div>
+            <div class="table-footer" id="footer-alumni"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="recordModal">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h3 id="modalTitle">Add Record</h3>
+          <p id="modalSubtitle">Enter the required information.</p>
+        </div>
+        <button class="icon-btn" id="closeModalBtn" type="button">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="recordForm" class="modal-body">
+        <input type="hidden" id="formView" />
+        <input type="hidden" id="recordId" />
+
+        <div class="form-grid" id="formFields"></div>
+
+        <div class="modal-note">
+          <i class="fa-solid fa-circle-info"></i>
+          <span id="modalNoteText">Save goes directly to Google Sheets. The browser cache only keeps the last successful load to make reloads faster.</span>
+        </div>
+
+        <div class="modal-actions">
+          <button class="ghost-btn" id="cancelModalBtn" type="button">Cancel</button>
+          <button class="primary-btn" type="submit" id="saveRecordBtn">
+            <i class="fa-solid fa-floppy-disk"></i> Save Record
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
